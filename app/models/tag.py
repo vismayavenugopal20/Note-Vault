@@ -28,15 +28,5 @@ class Tag(Base):
         secondary=note_tags, back_populates="tags"
     )
 
-    # Soft-delete safe view: only ACTIVE notes. `notes` above ignores deleted_at,
-    # so use `active_notes` whenever notes of a tag are shown to a user.
-    active_notes: Mapped[list["Note"]] = relationship(
-        "Note",
-        secondary=note_tags,
-        primaryjoin="Tag.id == note_tags.c.tag_id",
-        secondaryjoin="and_(Note.id == note_tags.c.note_id, Note.deleted_at.is_(None))",
-        viewonly=True,
-    )
-
     def __repr__(self) -> str:
         return f"<Tag id={self.id} name={self.name!r}>"

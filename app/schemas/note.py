@@ -13,7 +13,7 @@ class NoteCreate(NoteBase):
     pass
 
 
-class NoteUpdate(BaseModel):
+class NoteUpdate(NoteBase):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     content: str | None = None
     is_pinned: bool | None = None
@@ -26,9 +26,3 @@ class NoteRead(NoteBase):
     user_id: int
     created_at: datetime
     updated_at: datetime
-
-
-class NoteTrashRead(NoteRead):
-    """A note that is in the trash: a normal note plus when it was deleted."""
-
-    deleted_at: datetime

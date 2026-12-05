@@ -29,13 +29,5 @@ class User(Base):
         back_populates="user", cascade="all, delete-orphan"
     )
 
-    # Soft-delete safe view: only ACTIVE notes. `notes` above ignores deleted_at
-    # (it is still needed for cascades), so use `active_notes` when displaying.
-    active_notes: Mapped[list["Note"]] = relationship(
-        "Note",
-        primaryjoin="and_(User.id == Note.user_id, Note.deleted_at.is_(None))",
-        viewonly=True,
-    )
-
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email}>"

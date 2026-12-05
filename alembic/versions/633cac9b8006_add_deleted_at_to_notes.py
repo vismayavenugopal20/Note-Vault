@@ -21,11 +21,16 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-
-    # deleted_at column already exists
-    # ix_notes_deleted_at already exists
-    # ix_notes_user_id already exists
-
+    op.add_column(
+        "notes",
+        sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
+    )
+    op.create_index(
+        op.f("ix_notes_deleted_at"),
+        "notes",
+        ["deleted_at"],
+        unique=False,
+    )
     op.alter_column(
         "notes",
         "title",
@@ -37,10 +42,6 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
-
-    op.drop_index(op.f("ix_notes_user_id"), table_name="notes")
-    op.drop_index(op.f("ix_notes_deleted_at"), table_name="notes")
-
     op.alter_column(
         "notes",
         "title",
@@ -48,5 +49,5 @@ def downgrade() -> None:
         type_=mysql.VARCHAR(length=255),
         existing_nullable=False,
     )
-
+    op.drop_index(op.f("ix_notes_deleted_at"), table_name="notes")
     op.drop_column("notes", "deleted_at")
